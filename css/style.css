@@ -24,7 +24,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans TC","Noto Sans CJK TC","Helvetica Neue",sans-serif;font-size:17px;line-height:1.5;letter-spacing:0;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 #app{max-width:480px;margin:0 auto;position:relative;min-height:100dvh}
 .view{display:none;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 48px;opacity:0}
-.view.active{display:block;animation:viewIn .42s var(--out) forwards}
+.view.active{display:block;opacity:1;animation:viewIn .42s var(--out)}
 @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 h1,h2,p{margin:0}
 
