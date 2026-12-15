@@ -17,8 +17,8 @@ export function detect() {
   return "desktop";
 }
 
-const shareIcon = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="#6D4AFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const plusIcon = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="#6D4AFF" stroke-width="2.4"/><path d="M12 8v8M8 12h8" stroke="#6D4AFF" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const shareIcon = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" fill="none" stroke="#0071E3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const plusIcon = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="#0071E3" stroke-width="2.4"/><path d="M12 8v8M8 12h8" stroke="#0071E3" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const step = (n, html) => el("div", { class: "step" }, el("i", {}, String(n)), el("span", { html }));
 const url = () => location.origin + location.pathname;
 
