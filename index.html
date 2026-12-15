@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFAF0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="拍單變表">
+<title>拍單變表｜宇智速</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="app">
+
+  <!-- 首頁 -->
+  <section class="view home active" id="home" aria-label="首頁">
+    <header class="top">
+      <div class="brand"><span class="logo" aria-hidden="true"></span>拍單變表</div>
+      <div class="pill quota" id="quotaPill">本月 <b id="usedNum">0</b>／30 張</div>
+    </header>
+
+    <h1 class="h1">拍一張單據，<br><mark>3 秒</mark>變 Excel</h1>
+    <p class="lead">算錯的格子，自動幫你標紅。</p>
+
+    <div class="hero-card" aria-hidden="true">
+      <ol class="steps">
+        <li><i>1</i>拍照</li>
+        <li><i>2</i>自動驗算</li>
+        <li><i>3</i>下載 Excel</li>
+      </ol>
+      <div class="tilt">
+        <img src="samples/s1.png" alt="" width="540" height="750">
+        <span class="sticker">3,210 不對</span>
+      </div>
+    </div>
+
+    <div class="cta-stack">
+      <div class="cta purple" data-cta="demo"><button class="btn" id="demoBtn" type="button">用範例單據試試</button></div>
+      <div class="cta lime" data-cta="pick"><button class="btn" id="pickBtn" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>拍照或選照片</button></div>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <button class="link" id="swapSample" type="button">換成「進貨單」範例</button>
+
+    <div class="help-row" id="helpHome"></div>
+
+    <section class="card usage" aria-label="本月用量">
+      <h2>本月用量</h2>
+      <div class="meter" aria-hidden="true"><i id="meterFill"></i></div>
+      <p class="usage-line">已用 <b id="usedNum2">0</b> 張，免費 30 張</p>
+      <p class="usage-line">估計幫你省下 <b id="savedMin">0</b> 分鐘</p>
+      <p class="plan">月費方案 NT$199–299／月，即將推出</p>
+    </section>
+
+    <section class="card a2hs" id="a2hsCard" aria-label="加到主畫面">
+      <div>
+        <h2>加到主畫面</h2>
+        <p>下次直接點圖示就能開。</p>
+      </div>
+      <button class="pill ink" id="a2hsBtn" type="button">看怎麼加</button>
+    </section>
+
+    <p class="foot">宇智速 AI 工作室　預覽版</p>
+  </section>
+
+  <!-- 掃描中 -->
+  <section class="view scan" id="scan" aria-label="辨識中" aria-live="polite">
+    <div class="scan-stage">
+      <img id="scanImg" alt="">
+      <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="beam" aria-hidden="true"></div>
+    </div>
+    <p class="scan-msg" id="scanMsg">看懂單據中…</p>
+    <div class="progress" aria-hidden="true"><i id="progFill"></i></div>
+  </section>
+
+  <!-- 結果 -->
+  <section class="view result" id="result" aria-label="辨識結果">
+    <header class="top">
+      <button class="pill ghost" id="backBtn" type="button">‹ 換一張</button>
+      <button class="pill ghost" id="origBtn" type="button">看原單據</button>
+    </header>
+    <div class="banner" id="banner" role="status"><span class="big" id="bannerNum">0</span><span id="bannerText"></span></div>
+    <p class="demo-tag" id="demoTag" hidden>這是範例單據</p>
+
+    <section class="card meta">
+      <label>對方公司<input id="fCompany" type="text" autocomplete="off" enterkeyhint="done"></label>
+      <div class="two">
+        <label>日期<input id="fDate" type="text" autocomplete="off" enterkeyhint="done"></label>
+        <label>單號<input id="fNo" type="text" autocomplete="off" enterkeyhint="done"></label>
+      </div>
+    </section>
+
+    <section class="card sheet" aria-label="單據內容">
+      <div class="grid head"><span>品名</span><span>數量</span><span>單價</span><span>金額</span></div>
+      <div id="rows"></div>
+      <button class="link add" id="addRow" type="button">＋ 加一列</button>
+      <div class="grid totalrow" id="totalRow"><span class="tl">合計</span><span></span><span></span><div class="cellwrap"><input id="fTotal" data-k="total" inputmode="decimal" autocomplete="off" aria-label="合計"></div></div>
+      <p class="why" id="totalWhy" hidden></p>
+    </section>
+
+    <div class="help-row" id="helpResult"></div>
+    <div class="dl-spacer"></div>
+    <div class="dl-bar">
+      <div class="cta orange" data-cta="download"><button class="btn" id="dlBtn" type="button"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="dlText">下載 Excel</span></button></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
