@@ -1,6 +1,6 @@
 import { CONFIG } from "../config.js";
 import { verify, fmt } from "./verify.js";
-import { recognize, NoBackendError, hasBackend } from "./recognizers.js";
+import { recognize, hasBackend, backendStatus } from "./recognizers.js";
 import * as usage from "./usage.js";
 import { buildXlsx, xlsxFileName } from "./xlsx.js";
 import { setupCard } from "./install.js";
@@ -38,25 +38,57 @@ function updateSwap() { $("#swapSample").textContent = "換成「" + SAMPLES[(sa
 
 // ---------- 啟動辨識 ----------
 async function start(input) {
+  const demo = Boolean(input.sampleId);
+  const scan = $("#scan"); scan.classList.toggle("long", !demo);
+  const sub = $("#scanSub"); const bar = $("#progFill");
+  sub.hidden = demo; bar.style.transform = "";
   show("scan");
-  const imgUrl = input.sampleId ? "samples/" + input.sampleId + ".png" : URL.createObjectURL(input.file);
+  const imgUrl = demo ? "samples/" + input.sampleId + ".png" : URL.createObjectURL(input.file);
   $("#scanImg").src = imgUrl;
-  const msgs = ["看懂單據中…", "找出品名和數字…", "驗算金額中…"];
-  $("#scanMsg").textContent = msgs[0];
-  const timers = [setTimeout(() => ($("#scanMsg").textContent = msgs[1]), 900), setTimeout(() => ($("#scanMsg").textContent = msgs[2]), 1750)];
+  const timers = [];
+  let tick = null;
+  if (demo) {
+    const msgs = ["看懂單據中…", "找出品名和數字…", "驗算金額中…"];
+    $("#scanMsg").textContent = msgs[0];
+    timers.push(setTimeout(() => ($("#scanMsg").textContent = msgs[1]), 900), setTimeout(() => ($("#scanMsg").textContent = msgs[2]), 1750));
+  } else {
+    $("#scanMsg").textContent = "AI 正在讀單據";
+    sub.textContent = "請稍等，正在連線…";
+    const st = await backendStatus();
+    const avg = Math.max(15, Math.round((st && st.avgSeconds) || 35));
+    const ahead = (st && st.queue) || 0;
+    const est = avg * (ahead + 1);
+    const t0 = Date.now();
+    const draw = () => {
+      const sec = Math.round((Date.now() - t0) / 1000);
+      const head = ahead ? "前面有 " + ahead + " 張在排隊，" : "";
+      sub.textContent = sec < est ? head + "大約 " + est + " 秒，已經 " + sec + " 秒" : "快好了，再等一下（已經 " + sec + " 秒）";
+      bar.style.transform = "scaleX(" + Math.min(0.95, sec / est) + ")";
+    };
+    draw(); tick = setInterval(draw, 1000);
+  }
   try {
-    const wait = new Promise((r) => setTimeout(r, SCAN_MS));
+    const wait = new Promise((r) => setTimeout(r, demo ? SCAN_MS : 600));
     const [res] = await Promise.all([recognize(input), wait]);
-    const demo = Boolean(input.sampleId);
     current = { doc: res.doc, imageUrl: res.imageUrl, demo };
     renderResult();
     if (!demo) usage.recordSheet({ rows: res.doc.rows.length, errors: verify(res.doc).count });
     refreshUsage(false);
   } catch (err) {
     show("home");
-    openDrawer({ title: "讀不出來", body: el("div", {}, el("p", {}, "這張暫時處理失敗，請再試一次，或先用範例單據。"), el("div", { class: "acts" }, el("button", { class: "pill purple", type: "button", onclick: () => location.reload() }, "再試一次"))) });
+    openRetry(input, err && err.code ? err.message : "這張暫時處理失敗，請再試一次。");
     console.warn(err);
-  } finally { timers.forEach(clearTimeout); }
+  } finally { timers.forEach(clearTimeout); if (tick) clearInterval(tick); }
+}
+
+function openRetry(input, message) {
+  const close = openDrawer({
+    title: "這次沒讀出來",
+    body: el("div", {}, el("p", {}, message),
+      el("div", { class: "acts" },
+        el("button", { class: "pill purple", type: "button", onclick: () => { close(); setTimeout(() => start(input), 180); } }, "再試一次"),
+        el("button", { class: "pill", type: "button", onclick: () => { close(); setTimeout(startDemo, 180); } }, "先用範例看看"))),
+  });
 }
 
 function startDemo() { start({ sampleId: SAMPLES[sampleIdx].id }); }

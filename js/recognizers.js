@@ -2,6 +2,16 @@
 import { CONFIG } from "../config.js";
 
 export class NoBackendError extends Error {}
+export class RecognizeError extends Error { constructor(msg, code) { super(msg); this.code = code; } }
+
+const healthUrl = () => CONFIG.recognizerUrl.replace(/\/recognize$/, "/health");
+// 問後端現在排隊幾張、平均幾秒；失敗回 null（不擋流程）
+export async function backendStatus() {
+  if (!CONFIG.recognizerUrl) return null;
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 4000);
+  try { const r = await fetch(healthUrl(), { cache: "no-store", signal: ctl.signal }); return r.ok ? await r.json() : null; }
+  catch { return null; } finally { clearTimeout(t); }
+}
 
 const clean = (v) => (v === null || v === undefined ? "" : String(v).trim());
 
@@ -23,7 +33,8 @@ async function demoRecognizer({ sampleId }) {
 
 // 縮圖：長邊 1600px、JPEG，手機照片 5MB 會變 300KB 左右
 async function shrink(file, max = 1600) {
-  const bmp = await createImageBitmap(file);
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch { throw new RecognizeError("這個檔案打不開，請換一張照片（JPG 或 PNG）。", "decode"); }
   const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
@@ -32,13 +43,26 @@ async function shrink(file, max = 1600) {
 }
 
 async function remoteRecognizer({ file }) {
-  const image = await shrink(file);
-  const res = await fetch(CONFIG.recognizerUrl, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ image, lang: "zh-TW" }),
-  });
-  if (!res.ok) throw new Error("辨識服務回應 " + res.status);
-  return { doc: normalize(await res.json()), imageUrl: image };
+  const image = await shrink(file, 1024);
+  if (image.length > 5_400_000) throw new RecognizeError("照片太大了，請重新拍一張。", "too_big");
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 200000);
+  let res;
+  try {
+    res = await fetch(CONFIG.recognizerUrl, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image, lang: "zh-TW" }), signal: ctl.signal,
+    });
+  } catch {
+    throw new RecognizeError("連不上 AI，可能是網路不穩，請再試一次。", "network");
+  } finally { clearTimeout(t); }
+  if (!res.ok) {
+    let msg = "AI 這次沒讀出來，請再試一次。";
+    try { const j = await res.json(); if (j.message) msg = j.message; } catch { /* 用預設訊息 */ }
+    throw new RecognizeError(msg, "http_" + res.status);
+  }
+  const doc = normalize(await res.json());
+  if (!doc.rows.length) throw new RecognizeError("這張看不出品項。請把整張單據放進畫面、拍清楚一點再試。", "empty");
+  return { doc, imageUrl: image };
 }
 
 export const hasBackend = () => Boolean(CONFIG.recognizerUrl);

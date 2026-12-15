@@ -167,6 +167,11 @@ input.bad.hit{animation:hit .6s var(--out) 1.05s both}
 @media (prefers-color-scheme:dark){#toast{background:rgba(58,58,60,.95)}}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+.hint{text-align:center;color:var(--sec);font-size:15px;margin-top:12px}
+.scan-sub{color:var(--sec);font-size:16px;margin-top:6px;font-variant-numeric:tabular-nums}
+.scan.long.active .beam{animation:beam 1.6s cubic-bezier(.45,0,.55,1) infinite alternate both}
+.scan.long.active .progress i{animation:none;transition:transform 1s linear}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .scan.active .beam{animation:none;transform:translateY(140px)}

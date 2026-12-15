@@ -30,8 +30,8 @@
 
     <div class="hero-card" aria-hidden="true">
       <ol class="steps">
-        <li><i>1</i>拍照</li>
-        <li><i>2</i>自動驗算</li>
+        <li><i>1</i>打開網址</li>
+        <li><i>2</i>拍照或上傳</li>
         <li><i>3</i>下載 Excel</li>
       </ol>
       <div class="tilt">
@@ -45,6 +45,7 @@
       <div class="cta lime" data-cta="pick"><button class="btn" id="pickBtn" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>拍照或選照片</button></div>
       <input type="file" id="file" accept="image/*" hidden>
     </div>
+    <p class="hint">真的單據交給 AI，大約 45 秒讀好</p>
     <button class="link" id="swapSample" type="button">換成「進貨單」範例</button>
 
     <div class="help-row" id="helpHome"></div>
@@ -65,7 +66,7 @@
       <button class="pill ink" id="a2hsBtn" type="button">看怎麼加</button>
     </section>
 
-    <p class="foot">宇智速 AI 工作室　預覽版</p>
+    <p class="foot">宇智速 AI 工作室</p>
   </section>
 
   <!-- 掃描中 -->
@@ -76,6 +77,7 @@
       <div class="beam" aria-hidden="true"></div>
     </div>
     <p class="scan-msg" id="scanMsg">看懂單據中…</p>
+    <p class="scan-sub" id="scanSub" hidden></p>
     <div class="progress" aria-hidden="true"><i id="progFill"></i></div>
   </section>
 
