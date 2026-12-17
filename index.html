@@ -69,16 +69,55 @@
     <p class="foot">宇智速 AI 工作室</p>
   </section>
 
-  <!-- 掃描中 -->
+  <!-- 掃描舞台（深色科技感，2026-12-17 預覽版） -->
   <section class="view scan" id="scan" aria-label="辨識中" aria-live="polite">
-    <div class="scan-stage">
-      <img id="scanImg" alt="">
-      <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="beam" aria-hidden="true"></div>
+    <div class="stg">
+      <header class="stg-top">
+        <div class="stg-count"><span class="lbl">待核對筆數</span><b id="stgLeft">0</b></div>
+        <div class="stg-status"><i class="pulse" aria-hidden="true"></i><span id="stgStatus">AI 逐筆驗算中</span></div>
+        <button class="stg-skip" id="skipBtn" type="button">跳過動畫 ›</button>
+      </header>
+
+      <div class="stg-center">
+        <div class="scanbox" id="scanBox">
+          <div class="doc-wrap" id="docWrap"><img id="scanImg" alt=""></div>
+          <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="card-slot" id="cardSlot"></div>
+          <div class="laser-clip" aria-hidden="true"><div class="laser" id="laser"></div></div>
+        </div>
+        <p class="scan-msg" id="scanMsg">AI 逐筆讀取中</p>
+        <p class="scan-sub" id="scanSub" hidden></p>
+      </div>
+
+      <aside class="lane ok" id="laneOk" aria-label="通過">
+        <h3><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".18"/><path d="M5.6 10.4l3 3 5.8-6.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>通過</span><b id="okNum">0</b></h3>
+        <div class="lane-list"></div>
+      </aside>
+      <aside class="lane bad" id="laneBad" aria-label="異常">
+        <h3><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 2.6l8 14.2H2z" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 7.8v4.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="14.5" r="1.2" fill="currentColor"/></svg><span>異常標紅</span><b id="badNum">0</b></h3>
+        <div class="lane-list"></div>
+      </aside>
+
+      <footer class="stg-dash">
+        <div class="spark">
+          <div class="spark-head"><span>處理速度</span><b><span id="speedVal">0.0</span><small> 筆／秒</small></b></div>
+          <svg id="sparkSvg" viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22FF88" stop-opacity=".35"/><stop offset="1" stop-color="#22FF88" stop-opacity="0"/></linearGradient></defs>
+            <path id="sparkArea" fill="url(#sparkFill)" d=""/>
+            <path id="sparkLine" fill="none" stroke="#22FF88" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" d=""/>
+            <circle id="sparkDot" r="2.6" fill="#E9FFF2" cx="200" cy="45"/>
+          </svg>
+        </div>
+        <div class="ring" aria-label="完成度">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/>
+            <circle id="ringArc" cx="32" cy="32" r="26" fill="none" stroke="#22FF88" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" transform="rotate(-90 32 32)"/>
+          </svg>
+          <b id="ringPct">0%</b>
+          <span class="ring-lbl">完成度</span>
+        </div>
+      </footer>
     </div>
-    <p class="scan-msg" id="scanMsg">看懂單據中…</p>
-    <p class="scan-sub" id="scanSub" hidden></p>
-    <div class="progress" aria-hidden="true"><i id="progFill"></i></div>
   </section>
 
   <!-- 結果 -->

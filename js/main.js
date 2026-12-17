@@ -5,8 +5,8 @@ import * as usage from "./usage.js";
 import { buildXlsx, xlsxFileName } from "./xlsx.js";
 import { setupCard } from "./install.js";
 import { $, el, cta, toast, countUp, openDrawer, reduced } from "./ui.js";
+import * as stage from "./stage.js";
 
-const SCAN_MS = 2600; // 掃描動畫最短時間（示範錄影用，固定 2.6 秒）
 const SAMPLES = [{ id: "s1", name: "出貨單" }, { id: "s2", name: "進貨單" }];
 let sampleIdx = 0;
 let current = null; // { doc, imageUrl, demo }
@@ -40,18 +40,13 @@ function updateSwap() { $("#swapSample").textContent = "換成「" + SAMPLES[(sa
 async function start(input) {
   const demo = Boolean(input.sampleId);
   const scan = $("#scan"); scan.classList.toggle("long", !demo);
-  const sub = $("#scanSub"); const bar = $("#progFill");
-  sub.hidden = demo; bar.style.transform = "";
-  show("scan");
+  const sub = $("#scanSub");
+  sub.hidden = demo;
   const imgUrl = demo ? "samples/" + input.sampleId + ".png" : URL.createObjectURL(input.file);
-  $("#scanImg").src = imgUrl;
-  const timers = [];
+  stage.open(imgUrl, { waiting: !demo });
+  show("scan");
   let tick = null;
-  if (demo) {
-    const msgs = ["看懂單據中…", "找出品名和數字…", "驗算金額中…"];
-    $("#scanMsg").textContent = msgs[0];
-    timers.push(setTimeout(() => ($("#scanMsg").textContent = msgs[1]), 900), setTimeout(() => ($("#scanMsg").textContent = msgs[2]), 1750));
-  } else {
+  if (!demo) {
     $("#scanMsg").textContent = "AI 正在讀單據";
     sub.textContent = "請稍等，正在連線…";
     const st = await backendStatus();
@@ -63,22 +58,25 @@ async function start(input) {
       const sec = Math.round((Date.now() - t0) / 1000);
       const head = ahead ? "前面有 " + ahead + " 張在排隊，" : "";
       sub.textContent = sec < est ? head + "大約 " + est + " 秒，已經 " + sec + " 秒" : "快好了，再等一下（已經 " + sec + " 秒）";
-      bar.style.transform = "scaleX(" + Math.min(0.95, sec / est) + ")";
+      stage.waitProgress(sec / est);
     };
     draw(); tick = setInterval(draw, 1000);
   }
   try {
-    const wait = new Promise((r) => setTimeout(r, demo ? SCAN_MS : 600));
-    const [res] = await Promise.all([recognize(input), wait]);
-    current = { doc: res.doc, imageUrl: res.imageUrl, demo };
-    renderResult();
+    const res = await recognize(input);
+    if (tick) { clearInterval(tick); tick = null; }
     if (!demo) usage.recordSheet({ rows: res.doc.rows.length, errors: verify(res.doc).count });
+    current = { doc: res.doc, imageUrl: res.imageUrl, demo };
+    await stage.play(res.doc, verify(res.doc), { targetMs: demo ? 7200 : 5000 });
+    stage.close();
+    renderResult();
     refreshUsage(false);
   } catch (err) {
+    stage.close();
     show("home");
     openRetry(input, err && err.code ? err.message : "這張暫時處理失敗，請再試一次。");
     console.warn(err);
-  } finally { timers.forEach(clearTimeout); if (tick) clearInterval(tick); }
+  } finally { if (tick) clearInterval(tick); }
 }
 
 function openRetry(input, message) {
