@@ -233,7 +233,7 @@ function openWish(origin) {
       localStorage.removeItem(draftKey);
       body.innerHTML = "";
       body.append(
-        el("p", {}, "收到你的許願了！宇智速會認真看每一則建議。"),
+        el("p", { "data-done-cat": category }, category === "collab" ? "收到你的合作洽談留言了！宇智速會盡快聯繫你。" : "收到你的許願了！宇智速會認真看每一則建議。"),
         el("div", { class: "acts", style: "flex-wrap:wrap;gap:8px" },
           el("a", { class: "pill line", href: lineHref, target: "_blank", rel: "noopener noreferrer" }, "💬 加宇智速官方 LINE"),
           el("button", { class: "pill purple", type: "button", onclick: () => close() }, "完成")
