@@ -28,7 +28,7 @@ function getDb() {
   return dbPromise;
 }
 
-export async function submitWish({ site, wish, contact = "", siteUrl = window.location.href }) {
+export async function submitWish({ site, wish, contact = "", siteUrl = window.location.href, category = "wish" }) {
   let wishText = String(wish || "").trim();
   if (!wishText) throw new Error("請先填寫想許願的內容或建議");
   if (wishText.length > 1000) wishText = wishText.slice(0, 1000);
@@ -39,6 +39,7 @@ export async function submitWish({ site, wish, contact = "", siteUrl = window.lo
     siteUrl: String(siteUrl || window.location.href),
     wish: wishText,
     contact: contactStr,
+    category: category === "collab" ? "collab" : "wish",
     isPublic: false,
     createdAt: ctx.fs.serverTimestamp(),
   };

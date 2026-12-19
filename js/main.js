@@ -194,19 +194,42 @@ function openWish(origin) {
   ta.addEventListener("input", () => localStorage.setItem(draftKey, ta.value));
   const contact = el("input", { type: "text", placeholder: "怎麼聯絡你（選填，Email 或 LINE）", maxlength: "120", autocomplete: "off", "aria-label": "聯絡方式" });
   const errEl = el("p", { style: "color:#d93025;font-size:13px;margin:6px 0 0;min-height:18px", role: "alert" });
-  const body = el("div", {}, el("p", {}, "想要什麼功能或建議？送出後會進到宇智速共用許願池。"), ta, contact, errEl);
+  let category = "wish";
+  const intro = el("p", {}, "想要什麼功能或建議？送出後會進到宇智速共用許願池。");
+  const segStyle = "flex:1;min-height:38px;border:0;border-radius:9px;font:inherit;font-size:15px;font-weight:600;background:transparent;color:var(--ink);cursor:pointer";
+  const bWish = el("button", { type: "button", role: "tab", "data-cat-btn": "wish", "aria-selected": "true", style: segStyle }, "💡 許願／建議");
+  const bCollab = el("button", { type: "button", role: "tab", "data-cat-btn": "collab", "aria-selected": "false", style: segStyle }, "🤝 合作洽談");
+  const seg = el("div", { class: "yzsu-cat", role: "tablist", "aria-label": "留言類型", style: "display:flex;gap:2px;padding:2px;margin:4px 0 12px;border-radius:11px;background:var(--fill)" }, bWish, bCollab);
+  const paintCat = () => {
+    const col = category === "collab";
+    for (const [b, on] of [[bWish, !col], [bCollab, col]]) {
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.style.background = on ? "var(--card)" : "transparent";
+      b.style.boxShadow = on ? "0 1px 3px rgba(0,0,0,.12)" : "none";
+    }
+    intro.textContent = col ? "合作洽談留言：想討論客製網站、AI 自動化、異業合作或其他商業想法，歡迎留言…" : "想要什麼功能或建議？送出後會進到宇智速共用許願池。";
+    ta.placeholder = col ? "合作洽談留言（最多 1000 字）" : "想要什麼功能或建議？一句話就好（最多 1000 字）";
+    ta.setAttribute("aria-label", col ? "合作洽談留言" : "許願內容");
+    contact.placeholder = col ? "聯絡方式（建議填寫 LINE ID、電話或 Email，方便我們聯繫您）" : "怎麼聯絡你（選填，Email 或 LINE）";
+    send.textContent = col ? "送出合作留言" : "送出許願";
+    errEl.textContent = "";
+  };
+  bWish.addEventListener("click", () => { category = "wish"; paintCat(); });
+  bCollab.addEventListener("click", () => { category = "collab"; paintCat(); });
+  const body = el("div", {}, seg, intro, ta, contact, errEl);
   const acts = el("div", { class: "acts", style: "flex-wrap:wrap;gap:8px" });
   const send = el("button", { class: "pill purple", type: "button" }, "送出許願");
   const lineBtn = el("a", { class: "pill line", href: lineHref, target: "_blank", rel: "noopener noreferrer" }, "💬 直接加宇智速官方 LINE");
   acts.append(send, lineBtn); body.append(acts);
   const close = openDrawer({ title: "許願池", body, origin, locked: true });
+  paintCat();
   send.addEventListener("click", async () => {
     errEl.textContent = "";
     const text = ta.value.trim();
     if (!text) { errEl.textContent = "先寫一下想許願的內容喔"; toast("先寫一句話吧"); return; }
     send.disabled = true; send.textContent = "送出中…";
     try {
-      await submitWish({ site: "拍單變表", wish: text, contact: contact.value.trim(), siteUrl: window.location.href });
+      await submitWish({ site: "拍單變表", wish: text, contact: contact.value.trim(), siteUrl: window.location.href, category });
       localStorage.removeItem(draftKey);
       body.innerHTML = "";
       body.append(
@@ -218,7 +241,7 @@ function openWish(origin) {
       );
       toast("謝謝你，已送進宇智速許願池");
     } catch (err) {
-      send.disabled = false; send.textContent = "送出許願";
+      send.disabled = false; send.textContent = category === "collab" ? "送出合作留言" : "送出許願";
       errEl.textContent = "送出失敗，請稍後再試，或直接點下方按鈕加官方 LINE。";
       toast("送出失敗，請稍後再試");
     }
