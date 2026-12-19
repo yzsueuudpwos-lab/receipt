@@ -5,6 +5,6 @@ export const CONFIG = {
   // 許願收件網址。空字串 = 先請使用者傳到 LINE 官方客服。
   wishUrl: "",
   // 宇智速AI工作室官方 LINE
-  lineUrl: "https://line.me/R/ti/p/@551nbgfj",
+  lineUrl: "https://lin.ee/sp7xKD6",
   appName: "拍單變表",
 };

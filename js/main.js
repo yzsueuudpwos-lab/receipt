@@ -1,4 +1,5 @@
 import { CONFIG } from "../config.js";
+import { submitWish, LINE_URL as SHARED_LINE_URL } from "./shared-wish.js";
 import { verify, fmt } from "./verify.js";
 import { recognize, hasBackend, backendStatus } from "./recognizers.js";
 import * as usage from "./usage.js";
@@ -184,29 +185,43 @@ function download() {
   setTimeout(() => { t.textContent = "下載 Excel"; }, 2200);
 }
 
-// ---------- 許願 ----------
+// ---------- 許願（宇智速共用許願池） ----------
 function openWish(origin) {
   const draftKey = "ptbx_wish_draft";
-  const ta = el("textarea", { maxlength: "300", placeholder: "例如：想要一次拍很多張", "aria-label": "許願內容" });
+  const lineHref = SHARED_LINE_URL || CONFIG.lineUrl || "https://lin.ee/sp7xKD6";
+  const ta = el("textarea", { maxlength: "1000", placeholder: "想要什麼功能或建議？一句話就好（最多 1000 字）", "aria-label": "許願內容" });
   ta.value = localStorage.getItem(draftKey) || "";
   ta.addEventListener("input", () => localStorage.setItem(draftKey, ta.value));
-  const contact = el("input", { type: "text", placeholder: "怎麼聯絡你（選填）", maxlength: "60", autocomplete: "off", "aria-label": "聯絡方式" });
-  const body = el("div", {}, el("p", {}, "想要什麼功能？一句話就好。"), ta, contact);
-  const acts = el("div", { class: "acts" });
+  const contact = el("input", { type: "text", placeholder: "怎麼聯絡你（選填，Email 或 LINE）", maxlength: "120", autocomplete: "off", "aria-label": "聯絡方式" });
+  const errEl = el("p", { style: "color:#d93025;font-size:13px;margin:6px 0 0;min-height:18px", role: "alert" });
+  const body = el("div", {}, el("p", {}, "想要什麼功能或建議？送出後會進到宇智速共用許願池。"), ta, contact, errEl);
+  const acts = el("div", { class: "acts", style: "flex-wrap:wrap;gap:8px" });
   const send = el("button", { class: "pill purple", type: "button" }, "送出許願");
-  acts.append(send); body.append(acts);
-  const close = openDrawer({ title: "許願", body, origin, locked: true });
+  const lineBtn = el("a", { class: "pill line", href: lineHref, target: "_blank", rel: "noopener noreferrer" }, "💬 直接加宇智速官方 LINE");
+  acts.append(send, lineBtn); body.append(acts);
+  const close = openDrawer({ title: "許願池", body, origin, locked: true });
   send.addEventListener("click", async () => {
-    const text = ta.value.trim(); if (!text) { toast("先寫一句話吧"); return; }
-    const payload = { app: "拍單變表", text, contact: contact.value.trim(), at: new Date().toISOString() };
-    const saved = JSON.parse(localStorage.getItem("ptbx_wishes") || "[]"); saved.push(payload); localStorage.setItem("ptbx_wishes", JSON.stringify(saved));
-    if (CONFIG.wishUrl) {
-      try { const r = await fetch(CONFIG.wishUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }); if (!r.ok) throw 0; localStorage.removeItem(draftKey); close(); toast("謝謝你，已送給宇智速"); return; } catch { /* 往下走 LINE */ }
+    errEl.textContent = "";
+    const text = ta.value.trim();
+    if (!text) { errEl.textContent = "先寫一下想許願的內容喔"; toast("先寫一句話吧"); return; }
+    send.disabled = true; send.textContent = "送出中…";
+    try {
+      await submitWish({ site: "拍單變表", wish: text, contact: contact.value.trim(), siteUrl: window.location.href });
+      localStorage.removeItem(draftKey);
+      body.innerHTML = "";
+      body.append(
+        el("p", {}, "收到你的許願了！宇智速會認真看每一則建議。"),
+        el("div", { class: "acts", style: "flex-wrap:wrap;gap:8px" },
+          el("a", { class: "pill line", href: lineHref, target: "_blank", rel: "noopener noreferrer" }, "💬 加宇智速官方 LINE"),
+          el("button", { class: "pill purple", type: "button", onclick: () => close() }, "完成")
+        )
+      );
+      toast("謝謝你，已送進宇智速許願池");
+    } catch (err) {
+      send.disabled = false; send.textContent = "送出許願";
+      errEl.textContent = "送出失敗，請稍後再試，或直接點下方按鈕加官方 LINE。";
+      toast("送出失敗，請稍後再試");
     }
-    body.innerHTML = "";
-    body.append(el("p", {}, "已記下來了。請再按一下，傳到 LINE 客服，我們才收得到。"), el("div", { class: "acts" },
-      el("button", { class: "pill purple", type: "button", onclick: async () => { try { await navigator.clipboard.writeText("【拍單變表許願】" + text); } catch { /* 沒權限就算了 */ } localStorage.removeItem(draftKey); window.open(CONFIG.lineUrl, "_blank", "noopener"); toast("已複製，貼到 LINE 就好"); close(); } }, "複製並開 LINE"),
-      el("button", { class: "pill", type: "button", onclick: () => close() }, "先不要")));
   });
 }
 
